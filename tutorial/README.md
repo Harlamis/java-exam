@@ -13,9 +13,11 @@
 |---|---|---|---|
 | 1 | Security I: JWT, resource server, два ланцюги, `CurrentUser`, захист від IDOR | [task-1-security-i](task-1-security-i/) | код готовий; тести перенесено в тему 3 (T3-5) |
 | 2 | Security II: вхід через Keycloak у браузері, combining providers, ролі, logout | [task-2-security-ii](task-2-security-ii/README.md) | готово; бонус T2-8 відкритий |
-| 3 | Unit testing: JUnit 5, Mockito, test slices, JaCoCo | [topic-3-unit-testing](topic-3-unit-testing/README.md) · [теорія](topic-3-unit-testing/topic-intro.md) | **поточне** |
+| 3 | Unit testing: JUnit 5, Mockito, test slices, JaCoCo | [topic-3-unit-testing](topic-3-unit-testing/README.md) · [теорія](topic-3-unit-testing/topic-intro.md) | T3-1…T3-3 готові; T3-5…T3-7 за пріоритетом із README теми |
+| 4 | Життєвий цикл бінів, анотації, reflection, власна валідація | [topic-4-beans-annotations](topic-4-beans-annotations/README.md) · [теорія](topic-4-beans-annotations/topic-intro.md) | **поточне** |
 
 ## Довідка
 
+- **[Покажчик для іспиту](exam-index.md)**: техніка → файл у проєкті → що міняти.
 - [Шпаргалка: шаблон курсу `backend-template-oidc`](cheatsheet-security-template.md): що в ньому було, що недороблено і як це виправляти.
 - [Налаштування Keycloak з нуля](task-1-security-i/keycloak-setup.md): Docker, realm, ролі, користувачі, токен через `curl`.

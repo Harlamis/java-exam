@@ -1,5 +1,6 @@
 package com.harlamis.service;
 
+import com.harlamis.dto.OrderRequest;
 import com.harlamis.dto.OrderResponse;
 import com.harlamis.exception.OrderNotFoundException;
 import com.harlamis.model.Order;
@@ -8,6 +9,8 @@ import com.harlamis.security.CurrentUser;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Captor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -18,9 +21,9 @@ import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.Mockito.when;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
 
-// TODO [T3-2] читання й доступ (Mockito) → tutorial/topic-3-unit-testing/T3-2-service-with-mocks.md
 @ExtendWith(MockitoExtension.class)
 class OrderServiceTest {
     private final CurrentUser alice = new CurrentUser("id-alice", "Alice", Set.of("USER"));
@@ -33,8 +36,8 @@ class OrderServiceTest {
     @InjectMocks
     private OrderService orderService;
 
-    // TODO [T3-3] два тести: createOrder (captor), deleteOrder чужого (never) →
-    // tutorial/topic-3-unit-testing/T3-3-verify-and-captor.md
+    @Captor
+    private ArgumentCaptor<Order> orderCaptor;
 
     @Test
     void getOrder_ownOrder_returnsIt() {
@@ -83,5 +86,25 @@ class OrderServiceTest {
         assertThat(response.id()).isEqualTo(1L);
         assertThat(response.description()).isEqualTo("PlayStation");
         assertThat(response.amount()).isEqualTo(new BigDecimal("100.00"));
+    }
+
+    @Test
+    void createOrder_orderRequest_createsOrder() {
+        OrderRequest request = new OrderRequest("PlayStation", new BigDecimal("100.00"));
+        when(orderRepository.save(any(Order.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        orderService.createOrder(request, alice);
+        verify(orderRepository).save(orderCaptor.capture());
+        assertThat(orderCaptor.getValue().getOwnerId()).isEqualTo(alice.id());
+        assertThat(orderCaptor.getValue().getDescription()).isEqualTo("PlayStation");
+        assertThat(orderCaptor.getValue().getAmount()).isEqualByComparingTo(new BigDecimal("100.00"));
+    }
+
+    @Test
+    void deleteOrder_notOwnerAndOrder_throwsOrderNotFoundException() {
+        Order order = new Order("id-bob", "PlayStation", new BigDecimal("100.00"));
+        order.setId(1L);
+        when(orderRepository.findById(1L)).thenReturn(Optional.of(order));
+        assertThatThrownBy(() -> orderService.deleteOrder(1L, alice)).isInstanceOf(OrderNotFoundException.class);
+        verify(orderRepository, never()).delete(any(Order.class));
     }
 }

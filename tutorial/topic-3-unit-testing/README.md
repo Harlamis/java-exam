@@ -20,8 +20,8 @@
 | ✔ | Крок | Що робимо | Нове |
 |---|---|---|---|
 | ✅ | [T3-1](T3-1-first-unit-tests.md) | Підготовка; тести `KeycloakRoles` і `CurrentUser` | JUnit 5, AssertJ, параметризовані тести |
-| ☐ | [T3-2](T3-2-service-with-mocks.md) | `OrderService`: 3 тести (результат, виняток, доступ) | `@Mock`, `@InjectMocks`, `when/thenReturn` |
-| ☐ | [T3-3](T3-3-verify-and-captor.md) | `OrderService`: 2 тести (captor, never) | `verify`, `never`, `ArgumentCaptor`, `thenAnswer` |
+| ✅ | [T3-2](T3-2-service-with-mocks.md) | `OrderService`: 3 тести (результат, виняток, доступ) | `@Mock`, `@InjectMocks`, `when/thenReturn` |
+| ✅ | [T3-3](T3-3-verify-and-captor.md) | `OrderService`: 2 тести (captor, never) | `verify`, `never`, `ArgumentCaptor`, `thenAnswer` |
 | ☐ | [T3-5](T3-5-webmvc-slice.md) | Зріз вебшару з безпекою: 4 + 2 тести | `@WebMvcTest`, `MockMvc`, `@MockitoBean`, `@WithMockUser` |
 | ☐ | [T3-6](T3-6-datajpa-slice.md) | Зріз JPA: 1 тест | `@DataJpaTest`, `TestEntityManager` |
 | ☐ | [T3-7](T3-7-jacoco.md) | Покриття: звіт і один експеримент | JaCoCo |
