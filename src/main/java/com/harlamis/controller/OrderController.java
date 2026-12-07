@@ -39,7 +39,6 @@ public class OrderController {
         return orderService.getOrder(id, currentUser);
     }
 
-    // TODO [T2-7] тариф через UserProfileService → tutorial/task-2-security-ii/T2-7-user-profile-provisioning.md
     @GetMapping("/my/tier")
     public SubscriptionTier getMyTier(@AuthenticationPrincipal CurrentUser currentUser) {
         return userProfileService.getOrCreate(currentUser).getSubscriptionTier();

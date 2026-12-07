@@ -5,7 +5,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-// TODO [T2-5] спільний помічник для ролей з realm_access → tutorial/task-2-security-ii/T2-5-keycloak-roles.md
 public final class KeycloakRoles {
     private KeycloakRoles() {}
 

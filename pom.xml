@@ -83,6 +83,8 @@
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
             </plugin>
+            <!-- TODO [T3-6] часовий пояс для JVM тестів (maven-surefire-plugin) → tutorial/topic-3-unit-testing/T3-6-datajpa-slice.md -->
+            <!-- TODO [T3-7] jacoco-maven-plugin → tutorial/topic-3-unit-testing/T3-7-jacoco.md -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>

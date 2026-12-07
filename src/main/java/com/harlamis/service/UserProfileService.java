@@ -1,7 +1,5 @@
 package com.harlamis.service;
 
-// TODO [T2-7] створення профілю при першому зверненні → tutorial/task-2-security-ii/T2-7-user-profile-provisioning.md
-
 import com.harlamis.model.SubscriptionTier;
 import com.harlamis.model.UserProfile;
 import com.harlamis.repository.UserProfileRepository;

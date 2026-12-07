@@ -48,22 +48,30 @@ public class SecurityConfig {
     //   → наш конвертер робить Authentication з CurrentUser → SecurityContextHolder → @AuthenticationPrincipal.
     @Bean
     @Order(1)
-    public SecurityFilterChain apiSecurityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain apiSecurityFilterChain(
+            HttpSecurity http, RestAuthEntryPoint authEntryPoint, RestAccessDeniedHandler accessDeniedHandler)
+            throws Exception {
         return http.securityMatcher("/api/**")
-                .authorizeHttpRequests(auth -> auth.requestMatchers("/api/v1/admin/**")
-                        .hasRole("ADMIN")
-                        .anyRequest()
-                        .authenticated())
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/api/v1/public/**").permitAll()
+                        .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
+                        .anyRequest().authenticated())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .csrf(AbstractHttpConfigurer::disable)
-                .oauth2ResourceServer(oauth2 ->
-                        oauth2.jwt(jwt -> jwt.jwtAuthenticationConverter(new KeycloakJwtAunthenticationConverter())))
+                // JSON-відповіді 401/403 задаються у двох місцях, бо помилку можуть виявити два різні фільтри:
+                //   oauth2ResourceServer — токен є, але невалідний (BearerTokenAuthenticationFilter);
+                //   exceptionHandling    — токена немає або бракує прав (ExceptionTranslationFilter).
+                .oauth2ResourceServer(oauth2 -> oauth2
+                        .jwt(jwt -> jwt.jwtAuthenticationConverter(new KeycloakJwtAuthenticationConverter()))
+                        .authenticationEntryPoint(authEntryPoint)
+                        .accessDeniedHandler(accessDeniedHandler))
+                .exceptionHandling(exceptions -> exceptions
+                        .authenticationEntryPoint(authEntryPoint)
+                        .accessDeniedHandler(accessDeniedHandler))
                 .build();
     }
 
     // 📝 Без securityMatcher ланцюг ловить усе, тому він другий. Сесія і CSRF тут лишаються за замовчуванням.
-    // TODO [T2-5] ролі Keycloak для браузерного входу → tutorial/task-2-security-ii/T2-5-keycloak-roles.md
-    // TODO [T2-6] logout, що завершує сесію Keycloak → tutorial/task-2-security-ii/T2-6-logout.md
     @Bean
     @Order(2)
     public SecurityFilterChain webSecurityFilterChain(

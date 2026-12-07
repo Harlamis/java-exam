@@ -1,7 +1,5 @@
 package com.harlamis.controller;
 
-// TODO [T2-3] сторінки /, /me, /admin-page → tutorial/task-2-security-ii/T2-3-web-controller.md
-
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
