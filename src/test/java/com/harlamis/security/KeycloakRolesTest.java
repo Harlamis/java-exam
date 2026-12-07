@@ -14,8 +14,6 @@ import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-// TODO [T3-1] тести KeycloakRoles → tutorial/topic-3-unit-testing/T3-1-first-unit-tests.md
-
 class KeycloakRolesTest {
     static Stream<Map<String, Object>> fromRealmAccess_nullishRoles_provider() {
         return Stream.of(Map.of("roles", Arrays.asList((Object) null)), Map.of(), Map.of("roles", "Admin"));

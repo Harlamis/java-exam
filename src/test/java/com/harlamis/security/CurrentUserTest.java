@@ -12,7 +12,6 @@ import java.util.stream.Stream;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-// TODO [T3-1] тести CurrentUser → tutorial/topic-3-unit-testing/T3-1-first-unit-tests.md
 class CurrentUserTest {
     private static Stream<Arguments> userRolesProvider() {
         return Stream.of(Arguments.of(Set.of("ADMIN"), true), Arguments.of(Set.of("USER"), false));
