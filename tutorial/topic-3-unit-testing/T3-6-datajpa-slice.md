@@ -87,23 +87,18 @@ entityManager.clear();
 
 ## Тест-кейси
 
-| № | given | when | then |
-|---|---|---|---|
-| 1 | два замовлення власника A, одне власника B | `findAllByOwnerId("owner-a")` | рівно два замовлення A |
-| 2 | замовлень власника немає | `findAllByOwnerId("nobody")` | порожній список |
-| 3 | збережене замовлення | прочитати після `flush` + `clear` | `amount` дорівнює збереженому; id призначено |
-| 4 | замовлення з `description = null` | `persist` + `flush` | виняток (який саме — з'ясуйте) |
+Тест один:
+
+| given | when | then |
+|---|---|---|
+| два замовлення власника A, одне власника B | `findAllByOwnerId` для A | рівно два замовлення A |
 
 Підказки:
 
 - **Власники.** БД — ваша робоча `practice`, у ній можуть бути справжні рядки. Беріть id, яких там точно немає
-  (`"test-owner-a"`), і перевіряйте **лише свої** дані. Саме тому кейс 1 — це «рівно два для owner-a», а не «всього три рядки».
-- **Кейс 1.** `assertThat(result).extracting(Order::getDescription).containsExactlyInAnyOrder("A1", "A2")`.
-  Порядок без `ORDER BY` не гарантований, тому `InAnyOrder`.
-- **Кейс 3.** `entityManager.find(Order.class, id)`; суму порівнюйте через `isEqualByComparingTo`. Це перевірка мапінгу
-  `precision = 10, scale = 2`.
-- **Кейс 4.** `@Column(nullable = false)` перевіряє і Hibernate, і сама БД. З'ясуйте дослідом, де саме вилітає виняток
-  (на `persist` чи на `flush`) і якого він типу, і зафіксуйте це в тесті. Обгорніть обидва виклики в одну лямбду `assertThatThrownBy`.
+  (`"test-owner-a"`), і перевіряйте **лише свої** дані.
+- `assertThat(result).extracting(Order::getDescription).containsExactlyInAnyOrder("A1", "A2")`.
+  `extracting` перетворює список сутностей на список значень одного поля. Порядок без `ORDER BY` не гарантований, тому `InAnyOrder`.
 - SQL друкується в консоль (`show-sql: true`): подивіться, у що перетворилася назва `findAllByOwnerId`.
 
 ## Обмеження цього підходу
@@ -123,7 +118,6 @@ entityManager.clear();
   (`No property 'ownerUserId' found for type 'Order'`). Поверніть назву.
 - Після прогону перевірте, що тестових рядків у БД немає:
   `docker exec practice-pg psql -U postgres -d practice -c "select count(*) from orders where owner_id like 'test-%'"` → 0.
-- Приберіть `flush()` і `clear()` у кейсі 3. Тест лишився зеленим? Подумайте, що він тепер перевіряє.
 
 ## 📝 Для екзамену
 

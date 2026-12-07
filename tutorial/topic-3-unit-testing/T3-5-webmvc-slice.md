@@ -1,6 +1,6 @@
 # T3-5. Зріз вебшару з безпекою (`@WebMvcTest`)
 
-[← до списку кроків](README.md) · попередній: [T3-4](T3-4-converter-test.md) · теорія: [§9 test slices](topic-intro.md#9-spring-у-тестах-і-test-slices)
+[← до списку кроків](README.md) · попередній: [T3-3](T3-3-verify-and-captor.md) · теорія: [§9 test slices](topic-intro.md#9-spring-у-тестах-і-test-slices)
 
 Це колишній крок T1-11, перероблений: логіку доступу до замовлень ви вже перевірили unit-тестами в T3-2 і T3-3,
 тому тут сервіс — мок, а перевіряємо те, чого unit-тест не бачить.
@@ -71,15 +71,22 @@ class OrderControllerSecurityTest {
 @BeforeEach
 void setUp() {
     given(jwtDecoder.decode("alice-token")).willReturn(jwt("alice-id", "alice", "user"));
-    // admin-token додайте самі
 }
 ```
 
-- `jwt(...)` — ваш помічник із T3-4 (скопіюйте в цей клас).
+- `jwt(...)` — приватний метод-помічник тест-класу, який ви пишете самі. `Jwt` — це вже розібраний токен
+  (заголовки + claims), тож його можна зібрати вручну, без Keycloak і без підпису:
+  ```java
+  Jwt.withTokenValue("token")                 // сирий рядок токена; у тесті будь-який
+          .header("alg", "none")              // потрібен хоча б один заголовок, інакше build() кине виняток
+          .subject("alice-id")                // claim "sub"
+          .claim("preferred_username", "alice")
+          .claim("realm_access", Map.of("roles", List.of("user")))
+          .build();
+  ```
+  Імпорт: `org.springframework.security.oauth2.jwt.Jwt`.
 - `given(...).willReturn(...)` — BDD-запис того самого `when(...).thenReturn(...)`. Імпорт: `static org.mockito.BDDMockito.given`.
-- Тут stub у `@BeforeEach` доречний: `@MockitoBean` не вмикає strict stubs, і токени потрібні майже всім тестам.
-- Для кейса «зіпсований токен»: `given(jwtDecoder.decode("bad-token")).willThrow(new BadJwtException("bad"))`.
-  Саме цей виняток кидає справжній декодер, і Spring перетворює його на 401.
+- Тут stub у `@BeforeEach` доречний: `@MockitoBean` не вмикає strict stubs, і токен потрібен майже всім тестам.
 
 Чому не `SecurityMockMvcRequestPostProcessors.jwt()` зі `spring-security-test`: він кладе готовий `JwtAuthenticationToken`
 **в обхід** вашого конвертера. Principal буде `Jwt`, і `@AuthenticationPrincipal CurrentUser` отримає `null`.
@@ -123,38 +130,35 @@ void getOrder_validToken_passesCurrentUserToService() throws Exception {
 
 ## Тест-кейси для API-ланцюга
 
-| № | Запит | then |
-|---|---|---|
-| 1 | `GET /api/v1/orders/my` без заголовка | 401; у JSON `$.status` = 401; сервіс не викликано |
-| 2 | той самий із `Bearer bad-token` | 401 |
-| 3 | `GET /api/v1/orders/1` з `alice-token` | 200, у сервіс передано правильний `CurrentUser` (приклад вище) |
-| 4 | сервіс кидає `OrderNotFoundException` | 404; у JSON є `$.message` |
-| 5 | `GET /api/v1/admin/stats` з `alice-token` | 403; сервіс не викликано |
-| 6 | той самий з `admin-token`, `countOrders()` повертає 3 | 200, `$.totalOrders` = 3 |
-| 7 | `POST /api/v1/orders` з порожнім `description` | 400; сервіс не викликано |
-| 8 | `POST /api/v1/orders` з правильним тілом | 201 і заголовок `Location`, що закінчується на `/api/v1/orders/{id}` |
-| 9 | `GET /api/v1/public/ping` без токена | 200 |
+По одному тесту на вид діяльності (кейс 1 — розібраний приклад, його просто перенесіть):
+
+| № | Вид | Запит | then |
+|---|---|---|---|
+| 1 | токен → конвертер → контролер | `GET /api/v1/orders/1` з `alice-token` | 200, у сервіс передано правильний `CurrentUser` |
+| 2 | автентифікація | `GET /api/v1/orders/my` без заголовка | 401; у JSON `$.status` = 401; сервіс не викликано |
+| 3 | авторизація | `GET /api/v1/admin/stats` з `alice-token` | 403; сервіс не викликано |
+| 4 | тіло запиту + валідація | `POST /api/v1/orders` з порожнім `description` | 400; сервіс не викликано |
 
 Підказки:
 
-- **«Сервіс не викликано»:** `verifyNoInteractions(orderService)`. Для кейсів 1, 5 і 7 це суть тесту: запит зупинено **до** бізнес-логіки.
-- **Кейс 4.** `given(...).willThrow(new OrderNotFoundException(2L))`. Тут не важливо, чому сервіс кинув виняток
-  (немає замовлення чи воно чуже — це вже перевірено в T3-2). Важливо, що виняток стає 404 у вашому форматі.
-- **Кейс 7–8, тіло запиту:**
+- **«Сервіс не викликано»:** `verifyNoInteractions(orderService)`. Це суть кейсів 2–4: запит зупинено **до** бізнес-логіки.
+- **Кейс 4, тіло запиту:**
   ```java
   post("/api/v1/orders")
           .header("Authorization", "Bearer alice-token")
           .contentType(MediaType.APPLICATION_JSON)
           .content("""
-                  {"description": "Book", "amount": 10.00}
+                  {"description": "", "amount": 10.00}
                   """)
   ```
   `"""…"""` — text block (Java 15+): багаторядковий рядок без екранування лапок. Без `contentType` буде 415, а не 400.
-- **Кейс 8.** `header().string("Location", endsWith("/api/v1/orders/7"))`; `endsWith` — з `org.hamcrest.Matchers`.
   CSRF-токен не потрібен: в API-ланцюгу CSRF вимкнено.
-- **Кейс 9.** `PublicController` треба додати в `controllers = {…}`. Якщо забути, буде 404, а не помилка старту:
-  зріз просто не знає про цей контролер.
 - Якщо контекст не піднімається, шукайте **останній** `Caused by` у стектрейсі.
+
+Без завдання, але знати: виняток сервісу стає 404 через `GlobalExceptionHandler`
+(`given(...).willThrow(new OrderNotFoundException(2L))` → `status().isNotFound()`); зіпсований токен —
+`given(jwtDecoder.decode("bad")).willThrow(new BadJwtException("bad"))` → 401; контролер, не названий у
+`controllers = {…}`, дає 404, а не помилку старту.
 
 ## Тести браузерного ланцюга: `WebControllerSecurityTest`
 
@@ -170,29 +174,23 @@ void adminPage_plainUser_forbidden() throws Exception { ... }
 `@WithMockUser` перед тестом кладе в `SecurityContext` автентифікованого користувача. `roles = "USER"` дає authority
 `ROLE_USER` (префікс додається сам). Імпорт: `org.springframework.security.test.context.support.WithMockUser`.
 
-| № | Запит | then |
-|---|---|---|
-| 1 | `GET /` анонімно | 200 |
-| 2 | `GET /me` анонімно | редірект на сторінку входу: `status().is3xxRedirection()`, `redirectedUrlPattern("**/login")` |
-| 3 | `GET /admin-page` як `USER` | 403 |
-| 4 | `GET /admin-page` як `ADMIN` | 200 |
-| 5 | `GET /me` як `web` | `$.name` = `web` |
+| № | Вид | Запит | then |
+|---|---|---|---|
+| 1 | анонімний запит у браузерному ланцюгу | `GET /me` без користувача | редірект на вхід: `status().is3xxRedirection()`, `redirectedUrlPattern("**/login")` |
+| 2 | `@WithMockUser` + `@PreAuthorize` | `GET /admin-page` як `USER` | 403 |
 
-Порівняйте кейс 2 з кейсом 1 API-ланцюга: той самий «неавтентифікований запит», а відповіді різні — 302 і 401.
+Порівняйте кейс 1 з кейсом 2 API-ланцюга: той самий «неавтентифікований запит», а відповіді різні — 302 і 401.
 Це Питання 3 в одному тесті.
 
 ## Самоперевірка
 
 - У `SecurityConfig` тимчасово приберіть правило `.requestMatchers("/api/v1/admin/**").hasRole("ADMIN")`.
-  Кейс 5 API має впасти. Тест із T3-2 цього не помітив би.
-- У `WebController` приберіть `@PreAuthorize`. Має впасти кейс 3 браузерного ланцюга.
-- Подивіться в лог запуску: скільки разів надруковано банер Spring? Два класи з різними `controllers` — це два контексти
-  ([§9, кеш контекстів](topic-intro.md#9-spring-у-тестах-і-test-slices)).
-- Зупиніть Keycloak (`docker stop practice-kc`) і запустіть тести: вони мають пройти. Не забудьте `docker start practice-kc`.
+  Кейс 3 API має впасти. Тест із T3-2 цього не помітив би.
+- У `WebController` приберіть `@PreAuthorize`. Має впасти кейс 2 браузерного ланцюга.
 
 ## 📝 Для екзамену
 
-- **Піраміда на вашому проєкті:** правило «власник або адмін» — 4 unit-тести за мілісекунди; «без токена 401, без ролі 403,
+- **Піраміда на вашому проєкті:** правило «власник або адмін» — unit-тести за мілісекунди; «без токена 401, без ролі 403,
   виняток стає 404» — зріз. Дублювати правила доступу на рівні зрізу не треба.
 - **`@MockitoBean` проти `@Mock`:** перший замінює бін у контексті Spring, другий живе лише в тест-класі.
 - **П.12 у мініатюрі:** Keycloak — зовнішній HTTP-сервіс. Ми не викликаємо його в тесті, а підміняємо **свою межу** з ним:

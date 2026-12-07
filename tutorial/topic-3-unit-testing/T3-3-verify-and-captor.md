@@ -1,15 +1,15 @@
-# T3-3. `OrderService`: запис; `UserProfileService` (verify, ArgumentCaptor)
+# T3-3. `OrderService`: запис (verify, ArgumentCaptor)
 
 [← до списку кроків](README.md) · попередній: [T3-2](T3-2-service-with-mocks.md) · теорія: [§6 стан і взаємодія](topic-intro.md#6-test-doubles-питання-12), [§7 Mockito](topic-intro.md#7-mockito)
 
-Файли:
-- [OrderService.java](../../src/main/java/com/harlamis/service/OrderService.java), [OrderServiceTest.java](../../src/test/java/com/harlamis/service/OrderServiceTest.java)
-- [UserProfileService.java](../../src/main/java/com/harlamis/service/UserProfileService.java), [UserProfileServiceTest.java](../../src/test/java/com/harlamis/service/UserProfileServiceTest.java) (заготовка)
+Файли: [OrderService.java](../../src/main/java/com/harlamis/service/OrderService.java), [OrderServiceTest.java](../../src/test/java/com/harlamis/service/OrderServiceTest.java)
 
 ## Ідея
 
 У T3-2 результат було видно у значенні, яке метод повертає. Тепер методи **змінюють** щось через залежність:
 `save`, `delete`. Результат — це сам факт виклику і те, **що** в нього передали. Для цього є `verify` і `ArgumentCaptor`.
+
+Завдань два: по одному на кожну техніку.
 
 ## Що нового
 
@@ -47,61 +47,42 @@ Order saved = orderCaptor.getValue();
 ```java
 verify(orderRepository).delete(order);              // рівно один раз, саме цей об'єкт
 verify(orderRepository, never()).delete(any());     // жодного разу, з будь-яким аргументом
-verify(orderRepository, never()).save(any());
 ```
 
 Статичні імпорти: `org.mockito.Mockito.verify`, `org.mockito.Mockito.never`.
 
-## Тест-кейси для `OrderService`
+## Завдання
 
-| № | given | when | then |
-|---|---|---|---|
-| 1 | `save` повертає аргумент | `createOrder(request, alice)` | у `save` передано `Order` з `ownerId = "alice-id"` і полями із запиту |
-| 2 | замовлення `alice`, викликає `alice` | `updateOrder` | поля сутності змінено; відповідь містить нові значення |
-| 3 | замовлення `alice`, викликає `bob` | `updateOrder` | `OrderNotFoundException`; поля сутності **не** змінено |
-| 4 | замовлення `alice`, викликає `alice` | `deleteOrder` | `delete` викликано саме з цим замовленням |
-| 5 | замовлення `alice`, викликає `bob` | `deleteOrder` | `OrderNotFoundException`; `delete` **не** викликано |
-| 6 | замовлення `alice`, викликає `admin` | `deleteOrder` | `delete` викликано |
+| № | Вид | given | when | then |
+|---|---|---|---|---|
+| 1 | `thenAnswer` + `ArgumentCaptor` | `save` повертає аргумент | `createOrder(request, alice)` | у `save` передано `Order` з `ownerId` = id `alice` і полями із запиту |
+| 2 | виняток + `verify(never())` | замовлення `bob`, викликає `alice` | `deleteOrder` | `OrderNotFoundException`; `delete` **не** викликано |
 
 Підказки:
 
-- **Кейс 1 — найважливіший.** Власник береться з `CurrentUser`, а не з тіла запиту. В `OrderRequest` поля `ownerId`
-  немає взагалі, і саме це не дає клієнту створити замовлення від чужого імені. Тест фіксує це правило.
+- **Кейс 1.** Власник береться з `CurrentUser`, а не з тіла запиту. В `OrderRequest` поля `ownerId` немає взагалі,
+  і саме це не дає клієнту створити замовлення від чужого імені. Тест фіксує це правило.
   Запит: `new OrderRequest("Book", new BigDecimal("10.00"))`.
-- **Кейс 2.** `updateOrder` не викликає `save`: Hibernate сам зробить `UPDATE` під час коміту (dirty checking).
-  У unit-тесті Hibernate немає, тому перевірити можна лише стан об'єкта: `assertThat(order.getDescription())...`.
-  Чи справді дійде до БД, unit-тест сказати **не може**. Це чесна межа цього рівня тестів.
-- **Кейс 3.** Після `assertThatThrownBy(...)` додайте перевірку, що `order.getDescription()` лишився старим.
-- **Кейс 5.** Два твердження: виняток і `verify(..., never())`. Це одна поведінка («чуже не видаляється»), тому один тест.
-- **BigDecimal.** Порівнюйте через `isEqualByComparingTo("10.00")`: `equals` у `BigDecimal` враховує scale.
-
-## `UserProfileServiceTest`
-
-Каркас складіть самі за зразком `OrderServiceTest`: одна залежність-мок, один справжній сервіс, один `@Captor`.
-
-| № | given | when | then |
-|---|---|---|---|
-| 1 | профіль існує (`findById` повертає його) | `getOrCreate(alice)` | повернуто саме його; `save` **не** викликано |
-| 2 | профілю немає; `save` повертає аргумент | `getOrCreate(alice)` | у `save` передано профіль з `userId = "alice-id"` і тарифом `FREE` |
-
-Підказки:
-
-- Кейс 1 ловить класичну помилку: `orElse(repo.save(...))` замість `orElseGet(() -> repo.save(...))`.
-  З `orElse` аргумент обчислюється **завжди**, і профіль перезаписувався б при кожному запиті. Перевірте:
-  замініть у сервісі `orElseGet` на `orElse` (без лямбди) і подивіться, який тест упаде.
-- Існуючий профіль зробіть з тарифом `PRO`, а не `FREE`. Інакше тест не відрізнить «повернули існуючий» від «створили новий».
+- **Кейс 2.** Два твердження в одному тесті: це одна поведінка («чуже не видаляється»).
+- **BigDecimal.** Порівнюйте через `isEqualByComparingTo("10.00")`: `equals` у `BigDecimal` враховує scale
+  (`10.0` і `10.00` не рівні).
 
 ## Самоперевірка
 
 - У `createOrder` замініть `user.id()` на рядок `"hacker"`. Кейс 1 має впасти.
-- У `deleteOrder` приберіть виклик `findAccessibleOrder` і видаляйте за id напряму. Мають впасти кейси 5 і, можливо, 4.
-- Перегляньте всі свої `verify`. Кожен має відповідати на питання «який результат без нього не видно?».
-  Якщо результат уже перевірено через `assertThat`, цей `verify` зайвий.
+- У `deleteOrder` приберіть виклик `findAccessibleOrder` і видаляйте за id напряму. Має впасти кейс 2.
+
+## Без завдання, але знати
+
+- **`updateOrder` не викликає `save`**: Hibernate сам зробить `UPDATE` під час коміту (dirty checking).
+  У unit-тесті Hibernate немає, тому перевірити можна лише стан об'єкта. Чи дійде зміна до БД, unit-тест сказати не може.
+- **`orElse` проти `orElseGet`** (`UserProfileService.getOrCreate`): аргумент `orElse(repo.save(...))` обчислюється
+  **завжди**, тож профіль зберігався б при кожному запиті. Ловиться тестом «профіль існує → `verify(repo, never()).save(any())`».
 
 ## 📝 Для екзамену
 
 - **Стан чи взаємодія:** `getOrder` перевіряємо за результатом; `deleteOrder` — через `verify`, бо він `void`
   і єдиний його результат — виклик репозиторію. «Чого **не** сталося» перевіряється лише через `never()`.
 - **ArgumentCaptor** потрібен, коли об'єкт народжується всередині методу. Якщо об'єкт є в тесті, досить `verify(repo).delete(order)`.
-- **Межа unit-тесту:** dirty checking, транзакції, обмеження БД (`nullable = false`, довжини) тут не перевіряються.
+- **Межа unit-тесту:** dirty checking, транзакції, обмеження БД тут не перевіряються.
 - **Надмірний `verify`** = тест, прив'язаний до реалізації: зміните `findById` на `getReferenceById` — тест упаде, хоча поведінка та сама.

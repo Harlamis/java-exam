@@ -19,13 +19,19 @@
 
 | ✔ | Крок | Що робимо | Нове |
 |---|---|---|---|
-| ☐ | [T3-1](T3-1-first-unit-tests.md) | Підготовка; тести `KeycloakRoles` і `CurrentUser` | JUnit 5, AssertJ, параметризовані тести |
-| ☐ | [T3-2](T3-2-service-with-mocks.md) | `OrderService`: читання й доступ | `@Mock`, `@InjectMocks`, `when/thenReturn`, винятки |
-| ☐ | [T3-3](T3-3-verify-and-captor.md) | `OrderService`: запис; `UserProfileService` | `verify`, `never`, `ArgumentCaptor`, `thenAnswer` |
-| ☐ | [T3-4](T3-4-converter-test.md) | `KeycloakJwtAuthenticationConverter` | побудова `Jwt` у тесті |
-| ☐ | [T3-5](T3-5-webmvc-slice.md) | Зріз вебшару з безпекою (колишній T1-11) | `@WebMvcTest`, `MockMvc`, `@MockitoBean` |
-| ☐ | [T3-6](T3-6-datajpa-slice.md) | Зріз JPA для `OrderRepository` | `@DataJpaTest`, `TestEntityManager` |
-| ☐ | [T3-7](T3-7-jacoco.md) | Покриття: звіт, поріг, що він показує і чого ні | JaCoCo |
+| ✅ | [T3-1](T3-1-first-unit-tests.md) | Підготовка; тести `KeycloakRoles` і `CurrentUser` | JUnit 5, AssertJ, параметризовані тести |
+| ☐ | [T3-2](T3-2-service-with-mocks.md) | `OrderService`: 3 тести (результат, виняток, доступ) | `@Mock`, `@InjectMocks`, `when/thenReturn` |
+| ☐ | [T3-3](T3-3-verify-and-captor.md) | `OrderService`: 2 тести (captor, never) | `verify`, `never`, `ArgumentCaptor`, `thenAnswer` |
+| ☐ | [T3-5](T3-5-webmvc-slice.md) | Зріз вебшару з безпекою: 4 + 2 тести | `@WebMvcTest`, `MockMvc`, `@MockitoBean`, `@WithMockUser` |
+| ☐ | [T3-6](T3-6-datajpa-slice.md) | Зріз JPA: 1 тест | `@DataJpaTest`, `TestEntityManager` |
+| ☐ | [T3-7](T3-7-jacoco.md) | Покриття: звіт і один експеримент | JaCoCo |
+
+**Пріоритет під іспит:** T3-2 і T3-3 — обов'язково (такий тест можуть попросити написати з голови).
+T3-5 — каркас візьміть із кроку, напишіть кейси 1 і 2. T3-6 і T3-7 — зробити конфігурацію та один тест/звіт, якщо
+лишиться час; інакше прочитати крок і тези «Для екзамену».
+
+Кроки скорочено до одного завдання на вид діяльності. T3-4 (окремий тест конвертера) знято: конвертер перевіряється
+в T3-5, де токен проходить через нього дорогою до контролера.
 
 ## Як запускати
 
