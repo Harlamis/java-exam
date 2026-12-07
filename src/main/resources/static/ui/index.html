@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<title>Демо: два ланцюги безпеки</title>
+<style>
+  body { font-family: monospace; max-width: 760px; margin: 40px auto; padding: 0 16px; }
+  button { display: block; margin: 8px 0; padding: 8px 12px; cursor: pointer; }
+  pre { background: #f0f0f0; padding: 12px; white-space: pre-wrap; word-break: break-all; }
+  h1 { font-size: 18px; }
+  h2 { font-size: 14px; margin-top: 24px; }
+</style>
+</head>
+<body>
+
+<h1>Демо: браузерний ланцюг і API-ланцюг разом</h1>
+
+<p>
+  Ви бачите цю сторінку, отже вхід уже відбувся: адреса <code>/ui/index.html</code> вимагає автентифікації,
+  тому Spring Security спершу відправив вас на сторінку входу.
+</p>
+
+<h2>Браузерний ланцюг (сесія, cookie)</h2>
+<button onclick="callWeb('/me')">Хто я: GET /me</button>
+<button onclick="fetchToken()">1. Отримати мій access token: GET /ui/token</button>
+
+<h2>API-ланцюг (Bearer-токен, без сесії)</h2>
+<button onclick="callApi('/api/v1/public/ping')">2. GET /api/v1/public/ping (без токена)</button>
+<button onclick="callApi('/api/v1/orders/my')">3. GET /api/v1/orders/my (потрібен токен)</button>
+<button onclick="callApi('/api/v1/orders/my/tier')">4. GET /api/v1/orders/my/tier (потрібен токен)</button>
+<button onclick="callApi('/api/v1/admin/stats')">5. GET /api/v1/admin/stats (потрібна роль ADMIN)</button>
+
+<h2>Вихід</h2>
+<button onclick="window.location.href = '/logout'">Logout</button>
+
+<pre id="output">(тут з'являться відповіді)</pre>
+
+<script>
+  let accessToken = null;
+
+  // Браузерний ланцюг: браузер сам додає cookie сесії, заголовок Authorization не потрібен.
+  async function callWeb(path) {
+    const res = await fetch(path, { credentials: 'include' });
+    show('GET ' + path + ' -> ' + res.status + '\n' + pretty(await res.text()));
+  }
+
+  async function fetchToken() {
+    try {
+      const res = await fetch('/ui/token', { credentials: 'include' });
+      const data = await res.json();
+      accessToken = data.access_token;
+      show('Токен отримано (початок): ' + accessToken.substring(0, 40) + '...');
+    } catch (e) {
+      show('Токен отримати не вдалося. Найімовірніше, ви увійшли через форму (користувач web), '
+        + 'а не через Keycloak: тоді токена Keycloak у сесії немає.');
+    }
+  }
+
+  // API-ланцюг: cookie тут нічого не дає, потрібен токен у заголовку.
+  async function callApi(path) {
+    const headers = accessToken ? { 'Authorization': 'Bearer ' + accessToken } : {};
+    const res = await fetch(path, { headers });
+    show('GET ' + path + ' -> ' + res.status + '\n' + pretty(await res.text()));
+  }
+
+  function pretty(raw) {
+    try { return JSON.stringify(JSON.parse(raw), null, 2); } catch (e) { return raw; }
+  }
+
+  function show(text) {
+    document.getElementById('output').textContent = text;
+  }
+</script>
+
+</body>
+</html>

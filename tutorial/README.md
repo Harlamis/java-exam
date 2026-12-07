@@ -1,0 +1,21 @@
+# Туторіали до практичних завдань
+
+Як це влаштовано:
+
+- Кожна тема має свою папку: `topic-intro.md` з теорією і окремий `.md` на кожен крок (TODO).
+- У коді стоять лише короткі мітки `// TODO [T2-4] ...` з тим самим номером. Усі мітки видно в IDEA у вікні **TODO** (`Alt+6`).
+- Посилання на файли проєкту в туторіалах клікабельні (у IDEA відкривайте `.md` у режимі Preview).
+- Блоки **📝 Для екзамену** — це готові тези для усної відповіді.
+
+## Завдання
+
+| № | Тема | Папка | Стан |
+|---|---|---|---|
+| 1 | Security I: JWT, resource server, два ланцюги, `CurrentUser`, захист від IDOR | [task-1-security-i](task-1-security-i/) | код готовий; тести перенесено в тему 3 (T3-5) |
+| 2 | Security II: вхід через Keycloak у браузері, combining providers, ролі, logout | [task-2-security-ii](task-2-security-ii/README.md) | готово; бонус T2-8 відкритий |
+| 3 | Unit testing: JUnit 5, Mockito, test slices, JaCoCo | [topic-3-unit-testing](topic-3-unit-testing/README.md) · [теорія](topic-3-unit-testing/topic-intro.md) | **поточне** |
+
+## Довідка
+
+- [Шпаргалка: шаблон курсу `backend-template-oidc`](cheatsheet-security-template.md): що в ньому було, що недороблено і як це виправляти.
+- [Налаштування Keycloak з нуля](task-1-security-i/keycloak-setup.md): Docker, realm, ролі, користувачі, токен через `curl`.
