@@ -1,0 +1,37 @@
+spring:
+  config:
+    import: optional:file:.env[.properties]
+  application:
+    name: java-exam
+  datasource:
+    url: jdbc:postgresql://localhost:5432/practice
+    username: postgres
+    password: postgres
+  jpa:
+    hibernate:
+      # 📝 Для екзамену: у продакшені ставлять `validate` + міграції Flyway/Liquibase. `update` може тихо змінити
+      #   схему, але ніколи не видаляє колонки й не переносить дані, тож у кожному середовищі схема виходить іншою.
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # Як налаштувати Keycloak з нуля: tutorial/task-1-security-i/keycloak-setup.md
+          issuer-uri: http://localhost:8180/realms/practice
+          # TODO [T2-8] (бонус) перевірка aud → tutorial/task-2-security-ii/T2-8-audience-validation.md
+      # TODO [T2-1] клієнт practice-web у Keycloak → tutorial/task-2-security-ii/T2-1-keycloak-web-client.md
+      # TODO [T2-2] блок client (registration + provider) → tutorial/task-2-security-ii/T2-2-client-registration.md
+      client:
+        registration:
+          keycloak:
+            client-id: practice-web
+            client-secret: ${KEYCLOAK_WEB_CLIENT_SECRET}
+            scope: openid, profile, email
+        provider:
+          keycloak:
+            issuer-uri: http://localhost:8180/realms/practice
+            user-name-attribute: preferred_username
