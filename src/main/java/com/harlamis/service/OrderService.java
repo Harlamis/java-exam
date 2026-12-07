@@ -4,10 +4,7 @@ import com.harlamis.dto.OrderRequest;
 import com.harlamis.dto.OrderResponse;
 import com.harlamis.exception.OrderNotFoundException;
 import com.harlamis.model.Order;
-import com.harlamis.model.SubscriptionTier;
-import com.harlamis.model.UserProfile;
 import com.harlamis.repository.OrderRepository;
-import com.harlamis.repository.UserProfileRepository;
 import com.harlamis.security.CurrentUser;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -26,7 +23,6 @@ import java.util.List;
 @Transactional(readOnly = true)
 public class OrderService {
     private final OrderRepository orderRepository;
-    private final UserProfileRepository userProfileRepository;
 
     public List<OrderResponse> getMyOrders(CurrentUser user) {
         return orderRepository.findAllByOwnerId(user.id()).stream()
@@ -36,13 +32,6 @@ public class OrderService {
 
     public OrderResponse getOrder(Long id, CurrentUser user) {
         return OrderResponse.from(findAccessibleOrder(id, user));
-    }
-
-    public SubscriptionTier getMyTier(CurrentUser user) {
-        return userProfileRepository
-                .findById(user.id())
-                .map(UserProfile::getSubscriptionTier)
-                .orElse(SubscriptionTier.FREE);
     }
 
     // 📝 Питання 6: @PreAuthorize працює лише з @EnableMethodSecurity і лише при виклику ЗЗОВНІ, через проксі.
