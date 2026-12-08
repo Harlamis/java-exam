@@ -4,6 +4,19 @@
 
 Файли: `aop/ReportDemo.java`, `aop/ExecutionTimeAspectTest.java` (обидва з T5-1)
 
+## Варіант без тестів (обраний)
+
+Тести в цій темі пропускаємо, тому перевіряємо запуском застосунку. Потрібен хтось, хто викличе `ReportDemo` **ззовні**:
+додайте в [PublicController](../../src/main/java/com/harlamis/controller/PublicController.java) залежність `ReportDemo`
+(через конструктор) і ендпоінт `GET /api/v1/public/report`, який викликає спершу `reportDemo.build()`, потім `reportDemo.print()`.
+
+1. **Відтворити.** `curl http://localhost:8080/api/v1/public/report` і подивіться в лог. Рядок `took` з'явиться
+   **один** раз (прямий виклик `build()`), хоча `build()` виконався двічі: другий раз його викликав `print()` зсередини класу, повз проксі.
+2. **Виправити.** Винесіть `print()` в окремий бін `ReportFacade`, який отримує `ReportDemo` через конструктор, і викликайте
+   з контролера його. Тепер у лозі два рядки `took`.
+
+Нижче — той самий крок у варіанті з тестами, для довідки.
+
 ## Частина A. Відтворити
 
 Додайте в `ExecutionTimeAspectTest` другий тест:

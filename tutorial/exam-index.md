@@ -41,7 +41,37 @@
 
 | Техніка | Файл | Що міняти під варіацію |
 |---|---|---|
-| власна анотація-маркер + `@Around`-аспект | `aop/LogExecutionTime.java`, `aop/ExecutionTimeAspect.java` (після T5-1) | pointcut (`@annotation` ↔ `execution`), вид advice, що робити до/після `proceed()` |
-| тест аспекту без контексту | `aop/ExecutionTimeAspectTest.java` (після T5-1) | target, аспект, перевірка логу |
-| self-invocation і виправлення двома бінами | `aop/ReportDemo.java`, `aop/ReportFacade.java` (після T5-2) | — |
+| власна анотація-маркер + `@Around`-аспект | `aop/LogExecutionTime.java`, `aop/ExecutionTimeAspect.java` | pointcut (`@annotation` ↔ `execution`), вид advice, що робити до/після `proceed()` |
+| self-invocation і виправлення двома бінами | `aop/ReportDemo.java`, `aop/ReportDemoFacade.java`, `controller/PublicController.java` | — |
 | `@Transactional`: readOnly на класі, запис на методах | `service/OrderService.java` | `rollbackFor`, `propagation` |
+
+## Асинхронність і планувальники (тема 6)
+
+| Техніка | Файл | Що міняти під варіацію |
+|---|---|---|
+| `@Async` зі своїм пулом | `config/AsyncConfig.java`, `service/SlowReportService.java` | розміри пулу, чергу, політику відмови, тип повернення (`CompletableFuture`) |
+| ендпоінт, що запускає фонову роботу | `controller/PublicController.java` → `/report-async` | — |
+| завдання Quartz: `Job` + `JobDetail` + `Trigger` | `quartz/SlowJob.java`, `config/QuartzConfig.java` (тригер закоментовано) | розклад (simple ↔ cron), misfire, `@DisallowConcurrentExecution` |
+| віртуальні потоки | `application.yaml` → `spring.threads.virtual.enabled` (після T6-3) | — |
+
+## Maven і Docker (тема 7)
+
+| Техніка | Файл | Що міняти під варіацію |
+|---|---|---|
+| багатоетапний Dockerfile | `Dockerfile`, `.dockerignore` | базові образи, ім'я jar, порт, параметри JVM |
+| застосунок + база в Compose, healthcheck | `docker-compose.yml` (після T7-2) | ще один сервіс (Kafka, Keycloak), порти, змінні середовища |
+| властивість → змінна середовища | `docker-compose.yml` → `SPRING_DATASOURCE_URL` (після T7-2) | будь-яка властивість `application.yaml` |
+| parent pom + бібліотека + сервіс | `multi/pom.xml`, `multi/common`, `multi/order-service` (після T7-3) | додати сервіс: папка, pom, рядок у `<modules>` |
+| зібрати один модуль | `.\mvnw.cmd -f multi\pom.xml -pl order-service -am package` | ім'я модуля |
+
+## Messaging, Kafka (тема 8)
+
+| Техніка | Файл | Що міняти під варіацію |
+|---|---|---|
+| топік із партиціями | `messaging/KafkaConfig.java` → `NewTopic` (після T8-1) | назву, кількість партицій |
+| продюсер | `controller/PublicController.java` → `/kafka` (після T8-1) | топік, ключ, тип значення (JSON: `JsonSerializer` у `spring.kafka.producer.value-serializer`) |
+| споживач | `messaging/OrderEventListener.java` (після T8-1) | `topics`, `groupId`, тип параметра |
+| повтори + DLT | `messaging/KafkaConfig.java` → `DefaultErrorHandler` (після T8-2) | `FixedBackOff` ↔ `ExponentialBackOff`, кількість спроб |
+| ідемпотентний обробник | `messaging/OrderEventListener.java` → `processed` (після T8-2) | множина → таблиця з унікальним індексом |
+| паралельні споживачі | `@KafkaListener(concurrency = "3")` (після T8-3) | кількість, партиції |
+| брокер у Docker | `docker run -d --name practice-kafka -p 9092:9092 apache/kafka:3.9.0` | — |
