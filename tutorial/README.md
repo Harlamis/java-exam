@@ -14,7 +14,8 @@
 | 1 | Security I: JWT, resource server, два ланцюги, `CurrentUser`, захист від IDOR | [task-1-security-i](task-1-security-i/) | код готовий; тести перенесено в тему 3 (T3-5) |
 | 2 | Security II: вхід через Keycloak у браузері, combining providers, ролі, logout | [task-2-security-ii](task-2-security-ii/README.md) | готово; бонус T2-8 відкритий |
 | 3 | Unit testing: JUnit 5, Mockito, test slices, JaCoCo | [topic-3-unit-testing](topic-3-unit-testing/README.md) · [теорія](topic-3-unit-testing/topic-intro.md) | T3-1…T3-3 готові; T3-5…T3-7 за пріоритетом із README теми |
-| 4 | Життєвий цикл бінів, анотації, reflection, власна валідація | [topic-4-beans-annotations](topic-4-beans-annotations/README.md) · [теорія](topic-4-beans-annotations/topic-intro.md) | **поточне** |
+| 4 | Життєвий цикл бінів, анотації, reflection, власна валідація | [topic-4-beans-annotations](topic-4-beans-annotations/README.md) · [теорія](topic-4-beans-annotations/topic-intro.md) | T4-1, T4-2 готові; T4-3 — прочитати |
+| 5 | AOP, власні анотації, proxy, `@Transactional` | [topic-5-aop](topic-5-aop/README.md) · [теорія](topic-5-aop/topic-intro.md) | **поточне** |
 
 ## Довідка
 

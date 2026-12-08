@@ -32,7 +32,16 @@
 
 | Техніка | Файл | Що міняти під варіацію |
 |---|---|---|
-| правило валідації на два поля | `validation/ValidAmountRange.java`, `validation/AmountRangeValidator.java`, `dto/OrderSearchRequest.java` (після T4-1) | тип DTO, умову в `isValid`, поле в `addPropertyNode` |
-| тест валідатора без Spring | `validation/AmountRangeValidatorTest.java` (після T4-1) | DTO і очікувані порушення |
-| власна анотація + reflection + `BeanPostProcessor` | `lifecycle/InjectRandomInt.java`, `lifecycle/InjectRandomIntBeanPostProcessor.java` (після T4-2) | `@Target`, параметри, що робити зі знайденим полем |
-| `@PostConstruct` / `@PreDestroy`, порядок життєвого циклу | `lifecycle/LifecycleDemo.java` (після T4-2) | — |
+| правило валідації на два поля | `validation/ValidAmountRange.java`, `validation/AmountRangeValidator.java`, `dto/OrderSearchRequest.java` | тип DTO, умову в `isValid`, поле в `addPropertyNode` |
+| тест валідатора без Spring | `validation/AmountRangeValidatorTest.java` | DTO і очікувані порушення |
+| власна анотація + reflection + `BeanPostProcessor` | `lifecycle/InjectRandomInt.java`, `lifecycle/InjectRandomIntBeanPostProcessor.java` | `@Target`, параметри, що робити зі знайденим полем |
+| `@PostConstruct` / `@PreDestroy`, порядок життєвого циклу | `lifecycle/LifecycleDemo.java` | — |
+
+## AOP (тема 5)
+
+| Техніка | Файл | Що міняти під варіацію |
+|---|---|---|
+| власна анотація-маркер + `@Around`-аспект | `aop/LogExecutionTime.java`, `aop/ExecutionTimeAspect.java` (після T5-1) | pointcut (`@annotation` ↔ `execution`), вид advice, що робити до/після `proceed()` |
+| тест аспекту без контексту | `aop/ExecutionTimeAspectTest.java` (після T5-1) | target, аспект, перевірка логу |
+| self-invocation і виправлення двома бінами | `aop/ReportDemo.java`, `aop/ReportFacade.java` (після T5-2) | — |
+| `@Transactional`: readOnly на класі, запис на методах | `service/OrderService.java` | `rollbackFor`, `propagation` |

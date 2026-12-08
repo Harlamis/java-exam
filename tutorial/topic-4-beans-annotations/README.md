@@ -7,8 +7,8 @@
 
 | ✔ | Крок | Що робимо | Нове |
 |---|---|---|---|
-| ☐ | [T4-1](T4-1-class-level-validation.md) | Правило валідації на два поля + тест | `@Constraint`, `ConstraintValidator`, `Validator` |
-| ☐ | [T4-2](T4-2-annotation-bean-post-processor.md) | Власна анотація, яку обробляє `BeanPostProcessor`; порядок життєвого циклу в лозі | `@interface`, reflection, `@PostConstruct`, `@PreDestroy` |
+| ✅ | [T4-1](T4-1-class-level-validation.md) | Правило валідації на два поля + тест | `@Constraint`, `ConstraintValidator`, `Validator` |
+| ✅ | [T4-2](T4-2-annotation-bean-post-processor.md) | Власна анотація, яку обробляє `BeanPostProcessor`; порядок життєвого циклу в лозі | `@interface`, reflection, `@PostConstruct`, `@PreDestroy` |
 | ☐ | [T4-3](T4-3-why-it-does-not-work.md) | Чотири фрагменти «чому не працює» (без коду у проєкті) | — |
 
 Ні PostgreSQL, ні Keycloak для T4-1 і тестів не потрібні. Для T4-2 застосунок треба запустити (потрібні обидва).
